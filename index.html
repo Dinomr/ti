@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juego de integración TI</title>
-<meta name="claude:search" content="Juego de integración por equipos para presentar en una reunión virtual, al estilo de un concurso de televisión. Tiene dos rondas: Emoji Tech, donde se adivina una app o un concepto básico de tecnología a partir de emojis, y Traductor de TI a humano, con frases típicas de soporte y tres opciones. Modo en vivo con puntaje individual desde el celular, o modo por equipos. Tarjeta grande sobre fondo verde, temporizador, top de jugadores y pantalla de resultados.">
+<meta name="claude:search" content="Juego de integración por equipos para presentar en una reunión virtual, al estilo de un concurso de televisión. Tiene dos rondas: Emoji Tech, donde se adivina una app o un concepto básico de tecnología a partir de emojis, y Traductor de TI a humano, con frases típicas de soporte y tres opciones. Modo en vivo con puntaje individual desde el celular, o modo por equipos. Tarjeta grande sobre fondo verde, temporizador, música de fondo, top de jugadores y pantalla de resultados.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,9 @@
   </nav>
   <div class="tools">
     <span class="pill" id="lstatus" hidden>En vivo</span>
-    <button type="button" class="ghost" id="bCfg">Equipos y ajustes</button>
+    <button type="button" class="ghost" id="bMode">Cambiar a equipos</button>
+    <button type="button" class="ghost" id="bMus" aria-pressed="true">Música: sí</button>
+    <button type="button" class="ghost" id="bCfg">Ajustes</button>
     <button type="button" class="ghost" id="bFs">Pantalla completa</button>
     <button type="button" class="ghost" id="bEnd">Resultados</button>
   </div>
@@ -35,7 +37,7 @@
 
 <dialog id="cfg">
   <form id="cfgForm" method="dialog">
-    <h2>Equipos y ajustes</h2>
+    <h2>Ajustes</h2>
     <div class="field">
       <label for="mode">Modo de juego</label>
       <select id="mode">
@@ -67,7 +69,7 @@
       <ul>
         <li><kbd>Espacio</kbd> revelar u ocultar la respuesta</li>
         <li><kbd>→</kbd> siguiente · <kbd>←</kbd> anterior</li>
-        <li><kbd>P</kbd> pista · <kbd>T</kbd> temporizador · <kbd>F</kbd> pantalla completa</li>
+        <li><kbd>P</kbd> pista · <kbd>T</kbd> temporizador · <kbd>F</kbd> pantalla completa · <kbd>M</kbd> música</li>
         <li>Por equipos: <kbd>1</kbd> a <kbd>6</kbd> suma un punto; con <kbd>Shift</kbd> lo resta</li>
       </ul>
     </details>
@@ -95,6 +97,7 @@
 </div>
 
 <script src="comun.js"></script>
+<script src="music.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

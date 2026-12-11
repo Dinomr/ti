@@ -45,14 +45,14 @@ const TR = [
 
 
 const NAMES = ["Equipo Byte", "Equipo Píxel", "Equipo Wi-Fi", "Equipo Nube", "Equipo Clic", "Equipo Bot"];
-const KEY = "juego-ti-v2";
+const KEY = "juego-ti-v3";
 const $ = s => document.querySelector(s);
 const fresh = () => ({ mode: "vivo", round: "emoji", i: { emoji: 0, tr: 0 }, teams: NAMES.slice(0, 4).map(n => ({ n, s: 0 })), secs: 30, live: null, lstage: "sala" });
 
 let S = fresh();
 let view = { rev: false, hint: false, marked: [] };
 let tm = { on: false, t0: 0, raf: 0 };
-let actx = null;
+let lastSec = -1;
 let L = { players: [], counts: [], answered: 0, busy: false, err: "", timer: 0, opening: false };
 
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && Array.isArray(v.teams) && v.i) return Object.assign(fresh(), v); } catch (e) {} return null; }
@@ -106,6 +106,8 @@ function renderLiveSetup() {
   if (!CFG) return `<div class="meta"><span class="chip">Modo en vivo</span></div>
     <h2 class="ctitle">El modo en vivo necesita la conexión a Supabase</h2>
     <p class="lead">Funciona cuando el juego está publicado en Vercel con las variables SUPABASE_URL y SUPABASE_ANON_KEY. Mientras tanto, puedes jugar por equipos.</p>
+    ${CFG_ERR ? `<p class="err">Diagnóstico: ${esc(CFG_ERR)}</p>` : ""}
+    <div class="controls"><button type="button" data-a="recargarCfg">Volver a intentar la conexión</button></div>
     <div class="controls"><button type="button" class="primary" data-a="modoEquipos">Jugar por equipos</button></div>`;
   if (!S.live) return `<div class="meta"><span class="chip">Modo en vivo</span></div>
     <h2 class="ctitle">Cada persona juega desde su celular y los puntos se suman solos</h2>
@@ -178,7 +180,12 @@ function status(txt, bad) {
   const s = $("#lstatus"); if (!s) return;
   s.hidden = !live() || !S.live; s.textContent = txt; s.classList.toggle("bad", !!bad);
 }
-function render() { renderTabs(); renderCard(); renderBoard(); status(L.err ? L.err : "En vivo", !!L.err); }
+function renderTools() {
+  $("#bMode").textContent = live() ? "Cambiar a equipos" : "Cambiar a modo en vivo";
+  $("#bMus").textContent = Music.isOn() ? "Música: sí" : "Música: no";
+  $("#bMus").setAttribute("aria-pressed", String(Music.isOn()));
+}
+function render() { renderTabs(); renderCard(); renderBoard(); renderTools(); status(L.err ? L.err : "En vivo", !!L.err); }
 
 function score(k, d) {
   if (live() || !S.teams[k]) return;
@@ -189,30 +196,22 @@ function score(k, d) {
 }
 
 // Temporizador
-function stopTimer() { cancelAnimationFrame(tm.raf); tm.on = false; }
-function beep() {
-  try {
-    if (!actx) return;
-    [0, 0.3].forEach(d => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
-      g.gain.setValueAtTime(0.18, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d + 0.25);
-      o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.26);
-    });
-  } catch (e) {}
-}
+function stopTimer() { cancelAnimationFrame(tm.raf); tm.on = false; Music.play("sala"); }
+function beep() { Music.sfx("tiempo"); }
 function tick() {
   const dur = S.secs * 1000, el = performance.now() - tm.t0, p = Math.min(1, el / dur);
   const tb = $("#tb"), bt = $("#tbtn");
   if (tb) tb.style.transform = `scaleX(${1 - p})`;
-  if (bt) bt.textContent = p < 1 ? `Quedan ${Math.ceil((dur - el) / 1000)} s` : "¡Tiempo!";
+  const left = Math.ceil((dur - el) / 1000);
+  if (bt) bt.textContent = p < 1 ? `Quedan ${left} s` : "¡Tiempo!";
+  if (p < 1 && left <= 5 && left !== lastSec) { lastSec = left; Music.sfx("tick"); }
   if (p < 1) { tm.raf = requestAnimationFrame(tick); return; }
-  tm.on = false; beep();
+  tm.on = false; beep(); Music.play("sala");
   const c = $("#card"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
   if (playing() && !view.rev) reveal();
 }
-function audio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.resume) actx.resume(); } catch (e) {} }
-function startTimer() { audio(); stopTimer(); tm.on = true; tm.t0 = performance.now(); tick(); }
+function audio() { Music.ensure(); }
+function startTimer() { audio(); stopTimer(); tm.on = true; tm.t0 = performance.now(); lastSec = -1; Music.play("pregunta"); tick(); }
 function toggleTimer() {
   audio();
   if (tm.on) { stopTimer(); const tb = $("#tb"), bt = $("#tbtn"); if (tb) tb.style.transform = "scaleX(0)"; if (bt) bt.textContent = `Tiempo ${S.secs} s`; return; }
@@ -241,11 +240,11 @@ async function openQ() {
   finally { L.opening = false; }
 }
 async function reveal() {
-  if (!playing()) { view.rev = !view.rev; if (view.rev && tm.on) stopTimer(); renderCard(); return; }
+  if (!playing()) { view.rev = !view.rev; if (view.rev) { if (tm.on) stopTimer(); Music.sfx("ok"); } renderCard(); return; }
   if (view.rev) return;
   const q = question();
   stopTimer();
-  view.rev = true; renderCard();
+  view.rev = true; renderCard(); Music.sfx("ok");
   try {
     await rpc("juego_controlar", { p_partida: S.live.id, p_token: S.live.token, p_accion: "revelar", p_pregunta: qkey(), p_opciones: null, p_correcta: q.c, p_segundos: null });
     L.err = ""; await poll(true);
@@ -260,7 +259,10 @@ async function poll(force) {
       api(`juego_jugadores?select=apodo,puntos&partida_id=eq.${id}&order=puntos.desc,creado_en.asc&limit=300`),
       playing() ? api(`juego_respuestas?select=opcion&partida_id=eq.${id}&pregunta=eq.${encodeURIComponent(qkey())}&limit=500`) : Promise.resolve([])
     ]);
+    const before = L.players.length;
     L.players = Array.isArray(pl) ? pl.map(p => ({ apodo: String(p.apodo), puntos: Number(p.puntos) || 0 })) : [];
+    if (!playing() && L.players.length > before && before >= 0 && L.seen) Music.sfx("join");
+    L.seen = true;
     const n = (question().o || []).length;
     L.counts = Array.from({ length: n }, (_, j) => (rs || []).filter(r => r.opcion === j).length);
     L.answered = (rs || []).length;
@@ -286,6 +288,7 @@ async function act(a) {
   else if (a === "reveal") reveal();
   else if (a === "hint" && S.round === "emoji") { view.hint = true; const r = tm.on; renderCard(); if (r) tick(); }
   else if (a === "timer") toggleTimer();
+  else if (a === "recargarCfg") { await cargarConfig(); render(); startPolling(); }
   else if (a === "modoEquipos") { S.mode = "equipos"; save(); stopTimer(); clearInterval(L.timer); render(); }
   else if (a === "crear") {
     try {
@@ -353,6 +356,14 @@ $("#cfgForm").addEventListener("submit", e => {
 $("#bResetScores").addEventListener("click", () => { S.teams.forEach(t => t.s = 0); save(); renderBoard(); $("#bResetScores").textContent = "Puntajes en cero ✓"; setTimeout(() => $("#bResetScores").textContent = "Poner puntajes de equipos en cero", 1500); });
 $("#bRestart").addEventListener("click", () => { S.i = { emoji: 0, tr: 0 }; closeCfg(); goto("emoji", 0); });
 
+// Modo y música
+$("#bMode").addEventListener("click", () => {
+  S.mode = live() ? "equipos" : "vivo"; save(); stopTimer(); clearInterval(L.timer); render(); startPolling();
+});
+$("#bMus").addEventListener("click", () => { Music.ensure(); Music.setOn(!Music.isOn()); renderTools(); });
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => Music.ensure(), { passive: true }));
+Music.play("sala");
+
 // Pantalla completa
 function toggleFs() {
   try {
@@ -395,7 +406,7 @@ async function showFinal(fin) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     document.querySelectorAll("#rank .bar").forEach((b, p) => { b.style.width = (top ? (order[p].s / top) * 100 : 0) + "%"; });
   }));
-  if (top > 0) confetti();
+  if (top > 0) { confetti(); Music.sfx("fin"); }
   $("#bBack").focus();
 }
 $("#bEnd").addEventListener("click", () => showFinal(false));
@@ -422,6 +433,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "p" || e.key === "P") act("hint");
   else if (e.key === "t" || e.key === "T") act("timer");
   else if (e.key === "f" || e.key === "F") toggleFs();
+  else if (e.key === "m" || e.key === "M") { Music.setOn(!Music.isOn()); renderTools(); }
 });
 
 // Arranque: recupera la partida si se recarga la página

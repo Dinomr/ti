@@ -36,6 +36,7 @@ Tiene dos modos:
 | `index.html`, `app.js` | Pantalla del presentador y banco de preguntas |
 | `jugar.html`, `jugar.js` | Pantalla del jugador (celular) |
 | `comun.js`, `styles.css` | Conexión a Supabase y estilos con los colores corporativos |
+| `music.js` | Música de fondo y efectos, generados en el navegador (sin archivos de audio) |
 | `api/config.js` | Entrega la URL y la llave pública desde las variables de entorno |
 | `supabase.sql` | Tablas, permisos (RLS) y funciones del juego |
 | `vercel.json` | Encabezados de seguridad (CSP, HSTS, etc.) |
