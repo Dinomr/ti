@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego de integración TI</title>
+<meta name="claude:search" content="Juego de integración por equipos para presentar en una reunión virtual, al estilo de un concurso de televisión. Tiene dos rondas: Emoji Tech, donde se adivina una app o un concepto básico de tecnología a partir de emojis, y Traductor de TI a humano, con frases típicas de soporte y tres opciones. Modo en vivo con puntaje individual desde el celular, o modo por equipos. Tarjeta grande sobre fondo verde, temporizador, top de jugadores y pantalla de resultados.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Juego de integración TI</h1>
+  <nav class="tabs" id="tabs" aria-label="Rondas">
+    <button type="button" data-r="emoji" role="tab">1 · Emoji Tech</button>
+    <button type="button" data-r="tr" role="tab">2 · Traductor de TI</button>
+  </nav>
+  <div class="tools">
+    <span class="pill" id="lstatus" hidden>En vivo</span>
+    <button type="button" class="ghost" id="bCfg">Equipos y ajustes</button>
+    <button type="button" class="ghost" id="bFs">Pantalla completa</button>
+    <button type="button" class="ghost" id="bEnd">Resultados</button>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="card" id="card" aria-live="polite"></section>
+  <p class="how" id="how">En vivo, cada persona responde desde su celular. Por equipos, responden por micrófono o chat y tú sumas el punto.</p>
+</main>
+
+<footer class="board" id="board" aria-label="Marcador"></footer>
+
+<dialog id="cfg">
+  <form id="cfgForm" method="dialog">
+    <h2>Equipos y ajustes</h2>
+    <div class="field">
+      <label for="mode">Modo de juego</label>
+      <select id="mode">
+        <option value="vivo">En vivo: cada persona juega desde su celular</option>
+        <option value="equipos">Por equipos: el presentador suma los puntos</option>
+      </select>
+    </div>
+    <div class="field" id="fTeams">
+      <label for="nTeams">Número de equipos</label>
+      <select id="nTeams">
+        <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option><option value="6">6</option>
+      </select>
+    </div>
+    <div class="field" id="fNames">
+      <span class="lbl">Nombres de los equipos</span>
+      <div class="names" id="names"></div>
+    </div>
+    <div class="field">
+      <label for="secs">Tiempo por pregunta</label>
+      <select id="secs">
+        <option value="15">15 segundos</option><option value="20">20 segundos</option>
+        <option value="30">30 segundos</option><option value="45">45 segundos</option>
+        <option value="60">60 segundos</option>
+      </select>
+    </div>
+    <details class="keys">
+      <summary>Atajos de teclado</summary>
+      <ul>
+        <li><kbd>Espacio</kbd> revelar u ocultar la respuesta</li>
+        <li><kbd>→</kbd> siguiente · <kbd>←</kbd> anterior</li>
+        <li><kbd>P</kbd> pista · <kbd>T</kbd> temporizador · <kbd>F</kbd> pantalla completa</li>
+        <li>Por equipos: <kbd>1</kbd> a <kbd>6</kbd> suma un punto; con <kbd>Shift</kbd> lo resta</li>
+      </ul>
+    </details>
+    <div class="row-btns">
+      <button type="button" id="bResetScores">Poner puntajes de equipos en cero</button>
+      <button type="button" id="bRestart">Empezar desde la pregunta 1</button>
+    </div>
+    <div class="row-btns end">
+      <button type="button" class="ghost-d" id="bCancel">Cancelar</button>
+      <button type="submit" class="primary" id="bSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="final" id="final" hidden>
+  <section class="card fin" role="dialog" aria-modal="true" aria-labelledby="finTitle">
+    <h2 id="finTitle">Resultados</h2>
+    <p class="winner" id="winner"></p>
+    <div id="rank"></div>
+    <div class="row-btns center">
+      <button type="button" id="bBack">Volver al juego</button>
+      <button type="button" class="primary" id="bNew">Nueva partida</button>
+    </div>
+  </section>
+</div>
+
+<script src="comun.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

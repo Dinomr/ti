@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jugar · Juego de integración TI</title>
+<meta name="claude:search" content="Pantalla del jugador para el juego de integración TI. Desde el celular se escribe el código de la partida y un nombre, y luego se toca la opción A, B, C o D en cada pregunta. Muestra si acertó, los puntos ganados y la posición.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Juego de integración TI</h1>
+  <span class="pill" id="lstatus" hidden>En vivo</span>
+</header>
+<main class="player">
+  <section class="card pcard" id="pc" aria-live="polite">
+    <h2>Cargando…</h2>
+  </section>
+</main>
+<script src="comun.js"></script>
+<script src="jugar.js"></script>
+</body>
+</html>
